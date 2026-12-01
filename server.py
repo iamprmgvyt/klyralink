@@ -27,7 +27,13 @@ log = logging.getLogger("klyralink.server.io.SocketServer")
 rest_log = logging.getLogger("klyralink.server.rest.TrackLoader")
 player_log = logging.getLogger("klyralink.server.player.AudioPlayer")
 
-app = FastAPI(title="KlyraLink — Python Lavalink Alternative", version="1.0.0")
+app = FastAPI(
+    title="KlyraLink — Python Lavalink Alternative",
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 _START_TIME = time.time()
 _AUTH_FAILURES: Dict[str, int] = {}
 _AUTH_LOCKOUTS: Dict[str, float] = {}
@@ -66,8 +72,17 @@ class SessionState:
 _SESSIONS: Dict[str, SessionState] = {}
 
 
+def _client_ip(request: Optional[Request]) -> str:
+    if not request:
+        return "unknown"
+    xff = request.headers.get("x-forwarded-for") or request.headers.get("cf-connecting-ip")
+    if xff:
+        return xff.split(",")[0].strip() or "unknown"
+    return request.client.host if request.client else "unknown"
+
+
 def _check_auth(auth: str = Header(default=""), request: Optional[Request] = None) -> None:
-    ip = request.client.host if (request and request.client) else "unknown"
+    ip = _client_ip(request)
     now = time.monotonic()
     lock_until = _AUTH_LOCKOUTS.get(ip, 0.0)
     if now < lock_until:
@@ -195,11 +210,12 @@ async def get_stats(request: Request, authorization: str = Header(default="")):
 
 @app.get("/v4/loadtracks")
 async def api_load_tracks(
+    request: Request,
     identifier: str = Query(...),
     proxy: Optional[str] = Query(default=None),
     authorization: str = Header(default=""),
 ):
-    _check_auth(authorization)
+    _check_auth(authorization, request)
     res = await load_tracks(identifier, proxy=proxy)
     lt = res.get("loadType", "empty")
     rest_log.info(f"GET /v4/loadtracks identifier='{identifier[:80]}' -> loadType={lt}")
@@ -207,8 +223,8 @@ async def api_load_tracks(
 
 
 @app.get("/v4/decodetrack")
-async def api_decode_track(encodedTrack: str = Query(...), authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def api_decode_track(request: Request, encodedTrack: str = Query(...), authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     try:
         return decode_track(encodedTrack)
     except Exception as e:
@@ -216,14 +232,14 @@ async def api_decode_track(encodedTrack: str = Query(...), authorization: str = 
 
 
 @app.post("/v4/decodetracks")
-async def api_decode_tracks(tracks: List[str], authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def api_decode_tracks(request: Request, tracks: List[str], authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     return [decode_track(t) for t in tracks]
 
 
 @app.get("/v4/sessions/{session_id}")
-async def get_session(session_id: str, authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def get_session(request: Request, session_id: str, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     sess = _SESSIONS.get(session_id)
     if not sess:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -231,8 +247,8 @@ async def get_session(session_id: str, authorization: str = Header(default="")):
 
 
 @app.patch("/v4/sessions/{session_id}")
-async def update_session(session_id: str, body: Dict[str, Any], authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def update_session(request: Request, session_id: str, body: Dict[str, Any], authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     sess = _SESSIONS.get(session_id)
     if not sess:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -244,8 +260,8 @@ async def update_session(session_id: str, body: Dict[str, Any], authorization: s
 
 
 @app.get("/v4/sessions/{session_id}/players")
-async def list_players(session_id: str, authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def list_players(request: Request, session_id: str, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     sess = _SESSIONS.get(session_id)
     if not sess:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -253,8 +269,8 @@ async def list_players(session_id: str, authorization: str = Header(default=""))
 
 
 @app.get("/v4/sessions/{session_id}/players/{guild_id}")
-async def get_player(session_id: str, guild_id: str, authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def get_player(request: Request, session_id: str, guild_id: str, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     sess = _SESSIONS.get(session_id)
     if not sess or guild_id not in sess.players:
         raise HTTPException(status_code=404, detail="Player not found")
@@ -269,7 +285,7 @@ async def update_player(
     noReplace: bool = Query(default=False),
     authorization: str = Header(default=""),
 ):
-    _check_auth(authorization)
+    _check_auth(authorization, request)
     sess = _SESSIONS.get(session_id)
     if not sess:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -323,8 +339,8 @@ async def update_player(
 
 
 @app.delete("/v4/sessions/{session_id}/players/{guild_id}")
-async def destroy_player(session_id: str, guild_id: str, authorization: str = Header(default="")):
-    _check_auth(authorization)
+async def destroy_player(request: Request, session_id: str, guild_id: str, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
     sess = _SESSIONS.get(session_id)
     if sess and guild_id in sess.players:
         player = sess.players.pop(guild_id)

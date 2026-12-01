@@ -41,6 +41,41 @@ _AUTH_LOCKOUTS: Dict[str, float] = {}
 
 @app.middleware("http")
 async def _security_headers_middleware(request: Request, call_next):
+    ip = _client_ip(request)
+    now = time.monotonic()
+    if now < _AUTH_LOCKOUTS.get(ip, 0.0):
+        return Response(
+            status_code=429,
+            content="",
+            headers={
+                "Connection": "close",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Cache-Control": "no-store",
+            },
+        )
+    auth = request.headers.get("authorization", "")
+    if config.PASSWORD and not hmac.compare_digest(auth, config.PASSWORD):
+        fails = _AUTH_FAILURES.get(ip, 0) + 1
+        _AUTH_FAILURES[ip] = fails
+        if fails >= config.AUTH_MAX_FAILURES:
+            _AUTH_LOCKOUTS[ip] = now + config.AUTH_LOCKOUT_S
+            _AUTH_FAILURES[ip] = 0
+            log.warning(f"Authorization lockout triggered for {ip} ({config.AUTH_LOCKOUT_S}s)")
+        else:
+            log.warning(f"Rejected unauthorized request {request.method} {request.url.path} from {ip}")
+        return Response(
+            status_code=401,
+            content="",
+            headers={
+                "Connection": "close",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Cache-Control": "no-store",
+            },
+        )
+    _AUTH_FAILURES.pop(ip, None)
+
     resp = await call_next(request)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
@@ -147,7 +182,7 @@ async def root_index(request: Request, authorization: str = Header(default="")):
 @app.get("/version", response_class=PlainTextResponse)
 async def get_version(request: Request, authorization: str = Header(default="")):
     _check_auth(authorization, request)
-    return "1.0.1"
+    return "4.0.8"
 
 
 @app.get("/v4/routeplanner/status")

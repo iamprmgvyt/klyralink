@@ -7,7 +7,7 @@ services:
     healthCheckPath: /version
     envVars:
       - key: KLYRALINK_PASSWORD
-        value: TheAEGIX
+        value: youshallnotpass
       - key: KLYRALINK_CIPHER_URL
         value: https://aegixbot.xyz/yt-cipher
       - key: KLYRALINK_CIPHER_PASSWORD

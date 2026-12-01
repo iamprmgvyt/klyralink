@@ -39,7 +39,7 @@ PORT = int(
     or _SERVER.get("port")
     or 2333
 )
-PASSWORD = os.getenv("KLYRALINK_PASSWORD") or os.getenv("PYLINK_PASSWORD") or str(_LL.get("password") or "TheAEGIX")
+PASSWORD = os.getenv("KLYRALINK_PASSWORD") or os.getenv("PYLINK_PASSWORD") or str(_LL.get("password") or "youshallnotpass")
 REMOTE_CIPHER_URL = (os.getenv("KLYRALINK_CIPHER_URL") or os.getenv("YT_CIPHER_URL") or str(_CIPHER.get("url") or "")).strip().rstrip("/")
 REMOTE_CIPHER_PASSWORD = (os.getenv("KLYRALINK_CIPHER_PASSWORD") or os.getenv("YT_CIPHER_PASSWORD") or str(_CIPHER.get("password") or "")).strip()
 

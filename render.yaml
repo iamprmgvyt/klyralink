@@ -4,6 +4,7 @@ services:
     env: docker
     plan: free
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /version
     envVars:
       - key: PASSWORD
         value: youshallnotpass

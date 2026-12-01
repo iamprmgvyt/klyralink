@@ -55,7 +55,7 @@ async def _security_headers_middleware(request: Request, call_next):
             },
         )
     auth = request.headers.get("authorization", "")
-    if config.PASSWORD and not hmac.compare_digest(auth, config.PASSWORD):
+    if request.url.path != "/version" and config.PASSWORD and not hmac.compare_digest(auth, config.PASSWORD):
         fails = _AUTH_FAILURES.get(ip, 0) + 1
         _AUTH_FAILURES[ip] = fails
         if fails >= config.AUTH_MAX_FAILURES:
@@ -156,6 +156,7 @@ def _stats_payload() -> Dict[str, Any]:
             "systemLoad": round(psutil.cpu_percent(interval=None) / 100.0, 4),
             "lavalinkLoad": round(proc.cpu_percent(interval=None) / 100.0, 4),
         },
+        "frameStats": {"sent": 0, "nulled": 0, "deficit": 0},
     }
 
 
@@ -180,8 +181,7 @@ async def root_index(request: Request, authorization: str = Header(default="")):
 
 
 @app.get("/version", response_class=PlainTextResponse)
-async def get_version(request: Request, authorization: str = Header(default="")):
-    _check_auth(authorization, request)
+async def get_version():
     return "4.0.8"
 
 
@@ -268,8 +268,12 @@ async def api_decode_track(request: Request, encodedTrack: str = Query(...), aut
 
 
 @app.post("/v4/decodetracks")
-async def api_decode_tracks(request: Request, tracks: List[str], authorization: str = Header(default="")):
+async def api_decode_tracks(request: Request, authorization: str = Header(default="")):
     _check_auth(authorization, request)
+    body = await request.json()
+    tracks = body.get("tracks", []) if isinstance(body, dict) else body
+    if not isinstance(tracks, list):
+        raise HTTPException(status_code=400, detail="Invalid tracks payload")
     return [decode_track(t) for t in tracks]
 
 

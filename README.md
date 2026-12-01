@@ -16,7 +16,7 @@
 
 ## REST & WebSocket Endpoints
 - `GET /` — Blank page (`200`) with valid `Authorization`; `401` (`Connection: close`) without auth
-- `GET /version` — KlyraLink version (`1.0.1`, requires `Authorization`)
+- `GET /version` — Lavalink v4 compatibility version (`4.0.8`, matching Lavalink)
 - `GET /v4/info` — Node info, active sources, filters, and KlyraLink metadata
 - `GET /v4/stats` & `GET /metrics` — Player, CPU, memory, and Prometheus metrics
 - `GET /v4/loadtracks?identifier=...` — Resolve tracks, searches, and playlists

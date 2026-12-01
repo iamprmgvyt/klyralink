@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: klyralink-node
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /version
+    envVars:
+      - key: KLYRALINK_PASSWORD
+        value: TheAEGIX
+      - key: KLYRALINK_CIPHER_URL
+        value: https://aegixbot.xyz/yt-cipher
+      - key: KLYRALINK_CIPHER_PASSWORD
+        value: agx_cipher_7df12e657d0047b6a4709087

@@ -1,0 +1,50 @@
+server:
+  port: 2333
+  address: 0.0.0.0
+
+lavalink:
+  server:
+    password: "TheAEGIX"
+    sources:
+      youtube: true
+      bandcamp: false
+      soundcloud: true
+      twitch: false
+      vimeo: false
+      http: true
+      local: false
+    filters:
+      volume: true
+      timescale: true
+      equalizer: false
+      karaoke: false
+      tremolo: false
+      vibrato: false
+      distortion: false
+      rotation: false
+      lowPass: false
+    bufferDurationMs: 0
+    playerUpdateInterval: 5
+    youtubePlaylistLoadLimit: 6
+    gc-warnings: true
+
+plugins:
+  youtube:
+    enabled: true
+    remoteCipher:
+      url: "https://aegixbot.xyz/yt-cipher"
+      password: "agx_cipher_7df12e657d0047b6a4709087"
+      userAgent: "KlyraLink/1.0"
+
+klyralink:
+  cacheTtlSeconds: 1800
+  maxPlayers: 25
+  allowPrivateUrls: false
+  authMaxFailures: 10
+  authLockoutSeconds: 300
+  proxies: []
+
+metrics:
+  prometheus:
+    enabled: true
+    endpoint: /metrics

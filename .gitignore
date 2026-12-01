@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env
+*.log
+youtube_cookies.txt
+cookies.txt
+.pytest_cache/

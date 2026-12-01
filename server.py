@@ -29,7 +29,7 @@ player_log = logging.getLogger("klyralink.server.player.AudioPlayer")
 
 app = FastAPI(
     title="KlyraLink — Python Lavalink Alternative",
-    version="1.0.0",
+    version="1.0.1",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -145,8 +145,9 @@ async def root_index(request: Request, authorization: str = Header(default="")):
 
 
 @app.get("/version", response_class=PlainTextResponse)
-async def get_version():
-    return "4.0.8"
+async def get_version(request: Request, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
+    return "1.0.1"
 
 
 @app.get("/v4/routeplanner/status")
@@ -188,7 +189,7 @@ async def get_info(request: Request, authorization: str = Header(default="")):
     return {
         "version": {"semver": "4.0.8", "major": 4, "minor": 0, "patch": 8, "preRelease": None, "build": None},
         "klyralink": {
-            "version": "1.0.0",
+            "version": "1.0.1",
             "role": "Lavalink v4 Alternative",
             "repository": "https://github.com/iamprmgvyt/krylalink",
         },

@@ -1,9 +1,9 @@
-# KlyraLink v1.0.0 — Lightweight Python Lavalink Alternative
+# KlyraLink v1.0.1 — Lightweight Python Lavalink Alternative
 
 **KlyraLink** is a lightweight, high-security **Lavalink v4 alternative** written in Python (`~60–80 MB` runtime RAM), built as a drop-in audio node for Discord music bots (`wavelink`, `lavalink.py`, and Lavalink v4 REST/WebSocket clients).
 
 - **Dev Repository:** https://github.com/iamprmgvyt/krylalink
-- **Version:** `1.0.0` (Lavalink v4.0.8 protocol compatible)
+- **Version:** `1.0.1` (Lavalink v4.0.8 protocol compatible)
 
 ## Features
 - **Lavalink v4 REST & WebSocket API:** Compatible with `wavelink` (`3.5+`), `lavalink.py`, and standard Lavalink v4 clients.
@@ -16,7 +16,7 @@
 
 ## REST & WebSocket Endpoints
 - `GET /` — Blank page (`200`) with valid `Authorization`; `401` (`Connection: close`) without auth
-- `GET /version` — Lavalink protocol compatibility version (`4.0.8`)
+- `GET /version` — KlyraLink version (`1.0.1`, requires `Authorization`)
 - `GET /v4/info` — Node info, active sources, filters, and KlyraLink metadata
 - `GET /v4/stats` & `GET /metrics` — Player, CPU, memory, and Prometheus metrics
 - `GET /v4/loadtracks?identifier=...` — Resolve tracks, searches, and playlists

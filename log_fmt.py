@@ -17,7 +17,7 @@ _BANNER = r"""
  | . \ | | |_| | | | (_| || |___ | | | | | |   <
  |_|\_\|_|\__, |_|  \__,_||_____||_|_| |_| |_|\_\
           |___/
-       :: KlyraLink ::               (v1.0.0)
+       :: KlyraLink ::               (v1.0.1)
 """
 
 
@@ -110,7 +110,7 @@ def log_startup_banner(cfg: Any) -> None:
     print(_BANNER, flush=True)
     log = logging.getLogger("klyralink.server.Launcher")
     log.info(
-        f"Starting KlyraLink v1.0.0 (Lavalink v4.0.8 alternative) using Python {platform.python_version()} "
+        f"Starting KlyraLink v1.0.1 (Lavalink v4.0.8 alternative) using Python {platform.python_version()} "
         f"on {platform.node() or 'container'} with PID {os.getpid()}"
     )
     log.info("Dev repository: https://github.com/iamprmgvyt/krylalink")

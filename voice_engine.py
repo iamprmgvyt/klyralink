@@ -19,10 +19,14 @@ from typing import Any, Awaitable, Callable, Dict, Optional
 import aiohttp
 import nacl.secret
 
-from klyralink.config import find_ffmpeg
-from klyralink.sources import resolve_playable_stream
+try:
+    from klyralink.config import find_ffmpeg
+    from klyralink.sources import resolve_playable_stream
+except ImportError:
+    from config import find_ffmpeg
+    from sources import resolve_playable_stream
 
-log = logging.getLogger("klyralink.voice")
+log = logging.getLogger("klyralink.voice.DiscordVoice")
 
 try:
     import davey

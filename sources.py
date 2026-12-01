@@ -19,11 +19,16 @@ from urllib.parse import quote, urlparse
 
 import aiohttp
 
-from klyralink import config
-from klyralink.config import CACHE_TTL_S, find_cookie_file, pick_proxy
-from klyralink.track_codec import build_track_object
+try:
+    from klyralink import config
+    from klyralink.config import CACHE_TTL_S, find_cookie_file, pick_proxy
+    from klyralink.track_codec import build_track_object
+except ImportError:
+    import config
+    from config import CACHE_TTL_S, find_cookie_file, pick_proxy
+    from track_codec import build_track_object
 
-log = logging.getLogger("klyralink.sources")
+log = logging.getLogger("klyralink.sources.MediaSourceManager")
 
 _STREAM_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 

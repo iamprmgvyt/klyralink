@@ -12,12 +12,20 @@ import psutil
 from fastapi import FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, PlainTextResponse
 
-from klyralink import config
-from klyralink.sources import load_tracks
-from klyralink.track_codec import decode_track
-from klyralink.voice_engine import KlyraLinkPlayer
+try:
+    from klyralink import config
+    from klyralink.sources import load_tracks
+    from klyralink.track_codec import decode_track
+    from klyralink.voice_engine import KlyraLinkPlayer
+except ImportError:
+    import config
+    from sources import load_tracks
+    from track_codec import decode_track
+    from voice_engine import KlyraLinkPlayer
 
-log = logging.getLogger("klyralink.server")
+log = logging.getLogger("klyralink.server.io.SocketServer")
+rest_log = logging.getLogger("klyralink.server.rest.TrackLoader")
+player_log = logging.getLogger("klyralink.server.player.AudioPlayer")
 
 app = FastAPI(title="KlyraLink Lavalink v4 Audio Server", version="1.0.0")
 _START_TIME = time.time()
@@ -68,6 +76,9 @@ def _check_auth(auth: str = Header(default=""), request: Optional[Request] = Non
         if fails >= config.AUTH_MAX_FAILURES:
             _AUTH_LOCKOUTS[ip] = now + config.AUTH_LOCKOUT_S
             _AUTH_FAILURES[ip] = 0
+            log.warning(f"Authorization lockout triggered for {ip} ({config.AUTH_LOCKOUT_S}s)")
+        else:
+            log.warning(f"Rejected unauthorized REST request from {ip}")
         raise HTTPException(status_code=401, detail="Unauthorized")
     _AUTH_FAILURES.pop(ip, None)
 
@@ -150,7 +161,10 @@ async def api_load_tracks(
     authorization: str = Header(default=""),
 ):
     _check_auth(authorization)
-    return await load_tracks(identifier, proxy=proxy)
+    res = await load_tracks(identifier, proxy=proxy)
+    lt = res.get("loadType", "empty")
+    rest_log.info(f"GET /v4/loadtracks identifier='{identifier[:80]}' -> loadType={lt}")
+    return res
 
 
 @app.get("/v4/decodetrack")
@@ -241,16 +255,20 @@ async def update_player(
             if encoded:
                 trk = decode_track(encoded)
                 pos = int(body.get("position") or 0)
+                player_log.info(f"Playing track '{trk['info'].get('title', 'Unknown')}' [{trk['info'].get('identifier', '?')}] in guild {guild_id}")
                 await player.play_track(trk, position_ms=pos)
             elif ident:
                 res = await load_tracks(ident)
                 if res["loadType"] == "track":
+                    player_log.info(f"Playing track '{res['data']['info'].get('title', 'Unknown')}' in guild {guild_id}")
                     await player.play_track(res["data"], position_ms=int(body.get("position") or 0))
                 elif res["loadType"] in ("search", "playlist"):
                     items = res["data"] if isinstance(res["data"], list) else res["data"].get("tracks", [])
                     if items:
+                        player_log.info(f"Playing track '{items[0]['info'].get('title', 'Unknown')}' in guild {guild_id}")
                         await player.play_track(items[0], position_ms=int(body.get("position") or 0))
     elif track_spec is not None and encoded is None and ident is None:
+        player_log.info(f"Stopping player in guild {guild_id}")
         await player.stop_playback(reason="stopped")
 
     return player.to_lavalink_dict()
@@ -263,13 +281,16 @@ async def destroy_player(session_id: str, guild_id: str, authorization: str = He
     if sess and guild_id in sess.players:
         player = sess.players.pop(guild_id)
         await player.destroy()
+        player_log.info(f"Destroyed player in guild {guild_id}")
     return JSONResponse(status_code=204, content=None)
 
 
 @app.websocket("/v4/websocket")
 async def lavalink_ws(websocket: WebSocket):
     auth = websocket.headers.get("authorization", "")
+    peer_ip = websocket.client.host if websocket.client else "unknown"
     if config.PASSWORD and not hmac.compare_digest(auth or "", config.PASSWORD):
+        log.warning(f"Rejected unauthorized WebSocket handshake from {peer_ip}")
         await websocket.close(code=1008, reason="Unauthorized")
         return
 
@@ -288,6 +309,10 @@ async def lavalink_ws(websocket: WebSocket):
 
     sess.ws = websocket
     await websocket.accept()
+    log.info(
+        f"Connection successfully established from {peer_ip} "
+        f"(client={client_name}, session={sess.session_id}, resumed={str(resumed).lower()})"
+    )
     await websocket.send_json({"op": "ready", "resumed": resumed, "sessionId": sess.session_id})
 
     async def _telemetry_loop():
@@ -313,6 +338,7 @@ async def lavalink_ws(websocket: WebSocket):
         t_task.cancel()
         if sess.ws is websocket:
             sess.ws = None
+        log.info(f"Session {sess.session_id} disconnected (resuming={str(sess.resuming).lower()})")
         if not sess.resuming:
             for p in list(sess.players.values()):
                 await p.destroy()

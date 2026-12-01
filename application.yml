@@ -16,13 +16,13 @@ lavalink:
     filters:
       volume: true
       timescale: true
-      equalizer: false
-      karaoke: false
-      tremolo: false
-      vibrato: false
+      equalizer: true
+      karaoke: true
+      tremolo: true
+      vibrato: true
       distortion: false
-      rotation: false
-      lowPass: false
+      rotation: true
+      lowPass: true
     bufferDurationMs: 0
     playerUpdateInterval: 5
     youtubePlaylistLoadLimit: 6

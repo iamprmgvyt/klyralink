@@ -380,6 +380,42 @@ class KlyraLinkPlayer:
             sr = int(48000 * pitch)
             atempo = max(0.5, min(2.0, spd / pitch))
             af_parts.append(f"asetrate={sr},aresample=48000,atempo={atempo:.3f}")
+
+        eq_bands = self.filters.get("equalizer") or []
+        _eq_freqs = [25, 40, 63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 16000]
+        for b in eq_bands:
+            if isinstance(b, dict):
+                idx = int(b.get("band", -1))
+                gain_db = max(-0.25, min(1.0, float(b.get("gain", 0.0)))) * 12.0
+                if 0 <= idx < len(_eq_freqs) and abs(gain_db) > 0.05:
+                    af_parts.append(f"equalizer=f={_eq_freqs[idx]}:t=q:w=1.4:g={gain_db:.2f}")
+
+        if self.filters.get("karaoke"):
+            af_parts.append("pan=stereo|c0=c0-c1|c1=c1-c0")
+
+        trem = self.filters.get("tremolo") or {}
+        if trem:
+            freq = max(0.1, min(20.0, float(trem.get("frequency") or 2.0)))
+            depth = max(0.0, min(1.0, float(trem.get("depth") or 0.5)))
+            af_parts.append(f"tremolo=f={freq:.2f}:d={depth:.2f}")
+
+        vib = self.filters.get("vibrato") or {}
+        if vib:
+            freq = max(0.1, min(14.0, float(vib.get("frequency") or 2.0)))
+            depth = max(0.0, min(1.0, float(vib.get("depth") or 0.5)))
+            af_parts.append(f"vibrato=f={freq:.2f}:d={depth:.2f}")
+
+        rot = self.filters.get("rotation") or {}
+        if rot:
+            hz = max(0.05, min(10.0, float(rot.get("rotationHz") or 0.2)))
+            af_parts.append(f"apulsator=hz={hz:.2f}")
+
+        lp = self.filters.get("lowPass") or {}
+        if lp:
+            smooth = max(1.0, float(lp.get("smoothing") or 20.0))
+            cutoff = max(200, int(20000 / smooth))
+            af_parts.append(f"lowpass=f={cutoff}")
+
         if self.volume != 100:
             af_parts.append(f"volume={max(0.0, min(2.0, self.volume / 100.0)):.2f}")
         if af_parts:

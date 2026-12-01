@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 
 import psutil
 from fastapi import FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 try:
     from klyralink import config
@@ -39,6 +39,8 @@ async def _security_headers_middleware(request: Request, call_next):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Cache-Control"] = "no-store"
+    if resp.status_code in (401, 403, 429):
+        resp.headers["Connection"] = "close"
     return resp
 
 
@@ -107,6 +109,26 @@ def _stats_payload() -> Dict[str, Any]:
     }
 
 
+@app.get("/", response_class=PlainTextResponse)
+async def root_index(request: Request, authorization: str = Header(default="")):
+    ip = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    if now < _AUTH_LOCKOUTS.get(ip, 0.0):
+        return Response(status_code=429, content="", headers={"Connection": "close"})
+    if config.PASSWORD and not hmac.compare_digest(authorization or "", config.PASSWORD):
+        fails = _AUTH_FAILURES.get(ip, 0) + 1
+        _AUTH_FAILURES[ip] = fails
+        if fails >= config.AUTH_MAX_FAILURES:
+            _AUTH_LOCKOUTS[ip] = now + config.AUTH_LOCKOUT_S
+            _AUTH_FAILURES[ip] = 0
+            log.warning(f"Authorization lockout triggered for {ip} ({config.AUTH_LOCKOUT_S}s)")
+        else:
+            log.warning(f"Rejected unauthenticated root request from {ip}")
+        return Response(status_code=401, content="", headers={"Connection": "close"})
+    _AUTH_FAILURES.pop(ip, None)
+    return PlainTextResponse("", status_code=200)
+
+
 @app.get("/version", response_class=PlainTextResponse)
 async def get_version():
     return "4.0.8"
@@ -116,6 +138,18 @@ async def get_version():
 async def get_routeplanner_status(request: Request, authorization: str = Header(default="")):
     _check_auth(authorization, request)
     return {"class": None, "details": None}
+
+
+@app.post("/v4/routeplanner/free/address")
+async def free_routeplanner_address(request: Request, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
+    return JSONResponse(status_code=204, content=None)
+
+
+@app.post("/v4/routeplanner/free/all")
+async def free_routeplanner_all(request: Request, authorization: str = Header(default="")):
+    _check_auth(authorization, request)
+    return JSONResponse(status_code=204, content=None)
 
 
 @app.get("/metrics", response_class=PlainTextResponse)
@@ -143,7 +177,7 @@ async def get_info(request: Request, authorization: str = Header(default="")):
         "jvm": f"Python {platform.python_version()}",
         "lavaplayer": "KlyraLink-Audio-1.0",
         "sourceManagers": active_sources,
-        "filters": ["volume", "timescale"],
+        "filters": ["volume", "timescale", "equalizer", "karaoke", "tremolo", "vibrato", "rotation", "lowPass"],
         "plugins": [],
     }
 
@@ -180,6 +214,15 @@ async def api_decode_track(encodedTrack: str = Query(...), authorization: str = 
 async def api_decode_tracks(tracks: List[str], authorization: str = Header(default="")):
     _check_auth(authorization)
     return [decode_track(t) for t in tracks]
+
+
+@app.get("/v4/sessions/{session_id}")
+async def get_session(session_id: str, authorization: str = Header(default="")):
+    _check_auth(authorization)
+    sess = _SESSIONS.get(session_id)
+    if not sess:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"resuming": sess.resuming, "timeout": sess.timeout}
 
 
 @app.patch("/v4/sessions/{session_id}")

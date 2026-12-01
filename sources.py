@@ -286,28 +286,32 @@ async def load_tracks(identifier: str, proxy: Optional[str] = None) -> Dict[str,
         return {"loadType": "empty", "data": {}}
 
     try:
-        if raw.startswith("spsearch:") or "open.spotify.com/" in raw:
+        m = re.match(r"^(ytm?search|scsearch|spsearch)(\d*):(.*)$", raw, flags=re.IGNORECASE)
+        if m:
+            prefix = m.group(1).lower()
+            count = max(1, min(15, int(m.group(2) or 5)))
+            q = m.group(3).strip()
+            if prefix == "spsearch":
+                if not config.ENABLED_SOURCES.get("spotify", True):
+                    return {"loadType": "empty", "data": {}}
+                return await _load_spotify(f"spsearch:{q}", proxy=proxy)
+            if prefix == "ytmsearch":
+                if not config.ENABLED_SOURCES.get("youtube", True):
+                    return {"loadType": "empty", "data": {}}
+                return await _load_ytdl_search(f"ytsearch{count}:{q}", source_name="youtubemusic", proxy=proxy)
+            if prefix == "ytsearch":
+                if not config.ENABLED_SOURCES.get("youtube", True):
+                    return {"loadType": "empty", "data": {}}
+                return await _load_ytdl_search(f"ytsearch{count}:{q}", source_name="youtube", proxy=proxy)
+            if prefix == "scsearch":
+                if not config.ENABLED_SOURCES.get("soundcloud", True):
+                    return {"loadType": "empty", "data": {}}
+                return await _load_ytdl_search(f"scsearch{count}:{q}", source_name="soundcloud", proxy=proxy)
+
+        if "open.spotify.com/" in raw:
             if not config.ENABLED_SOURCES.get("spotify", True):
                 return {"loadType": "empty", "data": {}}
             return await _load_spotify(raw, proxy=proxy)
-
-        if raw.startswith("ytmsearch:"):
-            if not config.ENABLED_SOURCES.get("youtube", True):
-                return {"loadType": "empty", "data": {}}
-            q = raw[len("ytmsearch:"):].strip()
-            return await _load_ytdl_search(f"ytsearch5:{q}", source_name="youtubemusic", proxy=proxy)
-
-        if raw.startswith("ytsearch:"):
-            if not config.ENABLED_SOURCES.get("youtube", True):
-                return {"loadType": "empty", "data": {}}
-            q = raw[len("ytsearch:"):].strip()
-            return await _load_ytdl_search(f"ytsearch5:{q}", source_name="youtube", proxy=proxy)
-
-        if raw.startswith("scsearch:"):
-            if not config.ENABLED_SOURCES.get("soundcloud", True):
-                return {"loadType": "empty", "data": {}}
-            q = raw[len("scsearch:"):].strip()
-            return await _load_ytdl_search(f"scsearch5:{q}", source_name="soundcloud", proxy=proxy)
 
         if raw.startswith(("http://", "https://")):
             if await _is_private_or_blocked_url(raw):

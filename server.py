@@ -27,7 +27,7 @@ log = logging.getLogger("klyralink.server.io.SocketServer")
 rest_log = logging.getLogger("klyralink.server.rest.TrackLoader")
 player_log = logging.getLogger("klyralink.server.player.AudioPlayer")
 
-app = FastAPI(title="KlyraLink Lavalink v4 Audio Server", version="1.0.0")
+app = FastAPI(title="KlyraLink — Python Lavalink Alternative", version="1.0.0")
 _START_TIME = time.time()
 _AUTH_FAILURES: Dict[str, int] = {}
 _AUTH_LOCKOUTS: Dict[str, float] = {}
@@ -172,6 +172,11 @@ async def get_info(request: Request, authorization: str = Header(default="")):
         active_sources.append("youtubemusic")
     return {
         "version": {"semver": "4.0.8", "major": 4, "minor": 0, "patch": 8, "preRelease": None, "build": None},
+        "klyralink": {
+            "version": "1.0.0",
+            "role": "Lavalink v4 Alternative",
+            "repository": "https://github.com/iamprmgvyt/krylalink",
+        },
         "buildTime": int(_START_TIME * 1000),
         "git": {"branch": "main", "commit": "klyralink", "commitTime": int(_START_TIME * 1000)},
         "jvm": f"Python {platform.python_version()}",

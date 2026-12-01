@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 def _load_application_yml() -> Dict[str, Any]:
-    yml_path = Path(os.getenv("KLYRALINK_CONFIG") or os.getenv("PYLINK_CONFIG") or str(BASE_DIR / "application.yml"))
+    yml_path = Path(os.getenv("CONFIG_PATH") or os.getenv("KLYRALINK_CONFIG") or str(BASE_DIR / "application.yml"))
     if not yml_path.is_file():
         return {}
     try:
@@ -30,23 +30,22 @@ _SOURCES = _LL.get("sources") or {}
 _YT_PLUGIN = ((_YML.get("plugins") or {}).get("youtube") or {})
 _CIPHER = _YT_PLUGIN.get("remoteCipher") or {}
 
-HOST = os.getenv("KLYRALINK_HOST") or os.getenv("PYLINK_HOST") or str(_SERVER.get("address") or "0.0.0.0")
+HOST = os.getenv("HOST") or os.getenv("KLYRALINK_HOST") or str(_SERVER.get("address") or "0.0.0.0")
 PORT = int(
-    os.getenv("KLYRALINK_PORT")
-    or os.getenv("PYLINK_PORT")
+    os.getenv("PORT")
     or os.getenv("SERVER_PORT")
-    or os.getenv("PORT")
+    or os.getenv("KLYRALINK_PORT")
     or _SERVER.get("port")
     or 2333
 )
-PASSWORD = os.getenv("KLYRALINK_PASSWORD") or os.getenv("PYLINK_PASSWORD") or str(_LL.get("password") or "youshallnotpass")
-REMOTE_CIPHER_URL = (os.getenv("KLYRALINK_CIPHER_URL") or os.getenv("YT_CIPHER_URL") or str(_CIPHER.get("url") or "")).strip().rstrip("/")
-REMOTE_CIPHER_PASSWORD = (os.getenv("KLYRALINK_CIPHER_PASSWORD") or os.getenv("YT_CIPHER_PASSWORD") or str(_CIPHER.get("password") or "")).strip()
+PASSWORD = os.getenv("PASSWORD") or os.getenv("KLYRALINK_PASSWORD") or str(_LL.get("password") or "youshallnotpass")
+REMOTE_CIPHER_URL = (os.getenv("CIPHER_URL") or os.getenv("KLYRALINK_CIPHER_URL") or str(_CIPHER.get("url") or "")).strip().rstrip("/")
+REMOTE_CIPHER_PASSWORD = (os.getenv("CIPHER_PASSWORD") or os.getenv("KLYRALINK_CIPHER_PASSWORD") or str(_CIPHER.get("password") or "")).strip()
 
-CACHE_TTL_S = int(os.getenv("KLYRALINK_CACHE_TTL_S") or _VL.get("cacheTtlSeconds") or 1800)
-MAX_PLAYERS = int(os.getenv("KLYRALINK_MAX_PLAYERS") or _VL.get("maxPlayers") or 25)
+CACHE_TTL_S = int(os.getenv("CACHE_TTL_S") or os.getenv("KLYRALINK_CACHE_TTL_S") or _VL.get("cacheTtlSeconds") or 1800)
+MAX_PLAYERS = int(os.getenv("MAX_PLAYERS") or os.getenv("KLYRALINK_MAX_PLAYERS") or _VL.get("maxPlayers") or 25)
 PLAYER_UPDATE_INTERVAL = max(1, int(_LL.get("playerUpdateInterval") or 5))
-ALLOW_PRIVATE_URLS = str(os.getenv("KLYRALINK_ALLOW_PRIVATE_URLS", _VL.get("allowPrivateUrls", False))).lower() in ("1", "true", "yes")
+ALLOW_PRIVATE_URLS = str(os.getenv("ALLOW_PRIVATE_URLS", os.getenv("KLYRALINK_ALLOW_PRIVATE_URLS", _VL.get("allowPrivateUrls", False)))).lower() in ("1", "true", "yes")
 AUTH_MAX_FAILURES = int(_VL.get("authMaxFailures") or 10)
 AUTH_LOCKOUT_S = int(_VL.get("authLockoutSeconds") or 300)
 
@@ -57,7 +56,7 @@ ENABLED_SOURCES = {
     "http": bool(_SOURCES.get("http", True)),
 }
 
-_RAW_PROXIES = (os.getenv("KLYRALINK_PROXIES") or os.getenv("PYLINK_PROXIES") or os.getenv("YTDL_PROXY") or "").strip()
+_RAW_PROXIES = (os.getenv("PROXIES") or os.getenv("KLYRALINK_PROXIES") or os.getenv("YTDL_PROXY") or "").strip()
 if _RAW_PROXIES:
     PROXY_LIST: List[str] = [p.strip() for p in _RAW_PROXIES.split(",") if p.strip()]
 else:

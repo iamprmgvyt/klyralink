@@ -10,7 +10,7 @@
 - **Multi-Source Playback:** YouTube (`ytsearch:`, `ytmsearch:`, `ytsearch1:`...), Spotify (`open.spotify.com` / `spsearch:` with automatic YouTube/SoundCloud fallback), SoundCloud (`scsearch:`), and HTTP / 24-7 Radio streams.
 - **Audio Filters:** `volume`, `timescale`, `equalizer` (15-band), `karaoke`, `tremolo`, `vibrato`, `rotation`, `lowPass`.
 - **YouTube RemoteCipher Support:** Integrates with `remoteCipher` (`plugins.youtube.remoteCipher`) for signature/n-param decryption.
-- **Lavalink-Style Configuration:** Uses `application.yml` with environment variable overrides (`KLYRALINK_PORT`, `KLYRALINK_PASSWORD`, `KLYRALINK_PROXIES`, `KLYRALINK_CIPHER_URL`, `KLYRALINK_CIPHER_PASSWORD`).
+- **Lavalink-Style Configuration:** Uses `application.yml` with clean environment variable overrides (`HOST`, `PORT`, `PASSWORD`, `PROXIES`, `CIPHER_URL`, `CIPHER_PASSWORD`).
 - **Hardened Security:** Strict root auth (`GET /` returns `200` blank when authorized, `401` closed without auth), constant-time password verification (`hmac.compare_digest`), per-IP brute-force lockout (`429`), SSRF private-IP blocking (`allowPrivateUrls: false`), and security headers.
 - **Low-Memory Subprocess Extraction:** Runs `yt-dlp` in ephemeral subprocesses so 1,000+ extractors never bloat node memory.
 

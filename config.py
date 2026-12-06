@@ -63,11 +63,46 @@ else:
     PROXY_LIST = [str(p).strip() for p in (_VL.get("proxies") or []) if str(p).strip()]
 
 
+def _tcp_alive(proxy_url: str, timeout: float = 0.8) -> bool:
+    try:
+        from urllib.parse import urlparse
+        import socket
+        parsed = urlparse(proxy_url)
+        host = parsed.hostname
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        if not host:
+            return False
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(timeout)
+        res = s.connect_ex((host, port))
+        s.close()
+        return res == 0
+    except Exception:
+        return False
+
+
+HOME_PROXY_CANDIDATES: List[str] = [
+    p for p in [
+        (os.getenv("HOME_PROXY") or os.getenv("PUBLIC_PROXY_URL") or "").strip(),
+        "http://aegix_agent:Agx_SecTunnel_9921_HomeShield!@bore.pub:48899",
+        "http://aegix_agent:Agx_SecTunnel_9921_HomeShield!@58.186.47.67:8999",
+    ] if p
+]
+
+
 def pick_proxy(explicit: Optional[str] = None) -> Optional[str]:
     if explicit:
         return explicit.strip()
+    for hp in HOME_PROXY_CANDIDATES:
+        if _tcp_alive(hp, timeout=0.8):
+            return hp
     if PROXY_LIST:
-        return random.choice(PROXY_LIST)
+        pool = list(PROXY_LIST)
+        random.shuffle(pool)
+        for wp in pool:
+            if _tcp_alive(wp, timeout=1.0):
+                return wp
+        return pool[0]
     return None
 
 

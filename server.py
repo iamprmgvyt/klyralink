@@ -6,6 +6,7 @@ import logging
 import platform
 import secrets
 import time
+from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
 import psutil
@@ -27,12 +28,31 @@ log = logging.getLogger("klyralink.server.io.SocketServer")
 rest_log = logging.getLogger("klyralink.server.rest.TrackLoader")
 player_log = logging.getLogger("klyralink.server.player.AudioPlayer")
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    yield
+    log.info("Shutting down KlyraLink cleanly (closing active sessions and players)...")
+    for sess in list(_SESSIONS.values()):
+        for p in list(sess.players.values()):
+            try:
+                await asyncio.wait_for(p.destroy(), timeout=1.0)
+            except Exception:
+                pass
+        if sess.ws is not None:
+            try:
+                await asyncio.wait_for(sess.ws.close(code=1001, reason="Server shutting down"), timeout=1.0)
+            except Exception:
+                pass
+    _SESSIONS.clear()
+
+
 app = FastAPI(
     title="KlyraLink — Python Lavalink Alternative",
     version="1.0.1",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
+    lifespan=_lifespan,
 )
 _START_TIME = time.time()
 _AUTH_FAILURES: Dict[str, int] = {}
@@ -258,6 +278,36 @@ async def api_load_tracks(
     return res
 
 
+@app.get("/v4/resolve-stream")
+async def api_resolve_stream(
+    request: Request,
+    identifier: str = Query(...),
+    proxy: Optional[str] = Query(default=None),
+    authorization: str = Header(default=""),
+):
+    _check_auth(authorization, request)
+    res = await load_tracks(identifier, proxy=proxy)
+    lt = res.get("loadType", "empty")
+    track_obj = None
+    if lt == "track":
+        track_obj = res.get("data")
+    elif lt in ("search", "playlist"):
+        items = res.get("data") if isinstance(res.get("data"), list) else res.get("data", {}).get("tracks", [])
+        if items:
+            track_obj = items[0]
+    if not track_obj or not isinstance(track_obj, dict):
+        raise HTTPException(status_code=404, detail="No tracks found")
+    info = track_obj.get("info") or {}
+    from sources import resolve_playable_stream
+    resolved = await resolve_playable_stream(info, proxy=proxy)
+    return {
+        "title": info.get("title"),
+        "author": info.get("author"),
+        "uri": info.get("uri"),
+        **resolved,
+    }
+
+
 @app.get("/v4/decodetrack")
 async def api_decode_track(request: Request, encodedTrack: str = Query(...), authorization: str = Header(default="")):
     _check_auth(authorization, request)
@@ -339,7 +389,7 @@ async def update_player(
         sess.players[guild_id] = player
 
     if "voice" in body and isinstance(body["voice"], dict):
-        await player.update_voice(body["voice"])
+        asyncio.create_task(player.update_voice(body["voice"]))
 
     if "volume" in body and body["volume"] is not None:
         player.volume = max(0, min(1000, int(body["volume"])))

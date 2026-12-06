@@ -22,4 +22,5 @@ if __name__ == "__main__":
         log_level="info",
         access_log=False,
         log_config=uvicorn_log_config(),
+        timeout_graceful_shutdown=2,
     )

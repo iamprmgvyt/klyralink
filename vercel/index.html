@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KlyraLink // Developer Portal &amp; Lavalink v4 Docs</title>
+  <meta name="description" content="KlyraLink Developer Portal — Lightweight Python Lavalink v4.0.8 Alternative with Discord Voice v8 DAVE E2EE, FFmpeg DSP Filters, and 5-language technical documentation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-btn" class="menu-btn" aria-label="Toggle Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#overview" class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <polyline points="8 12 11 15 16 9"></polyline>
+        </svg>
+        <span>KLYRALINK</span>
+      </a>
+      <span class="brand-badge" data-i18n="brand_badge">v1.0.1 // LAVALINK V4.0.8</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="lang-switcher" role="group" aria-label="Language Selector">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="zh">ZH</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="ja">JA</button>
+      </div>
+      <a class="repo-link" href="https://github.com/iamprmgvyt/klyralink" target="_blank" rel="noopener noreferrer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+        </svg>
+        <span>GITHUB</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-label" data-i18n="nav_label">DOCUMENTATION</div>
+      <ul class="nav-list">
+        <li><a class="nav-link active" href="#overview"><span class="nav-num">01</span><span data-i18n="nav_01">Overview</span></a></li>
+        <li><a class="nav-link" href="#architecture"><span class="nav-num">02</span><span data-i18n="nav_02">Architecture &amp; Engine</span></a></li>
+        <li><a class="nav-link" href="#quickstart"><span class="nav-num">03</span><span data-i18n="nav_03">Quickstart &amp; Deploy</span></a></li>
+        <li><a class="nav-link" href="#configuration"><span class="nav-num">04</span><span data-i18n="nav_04">Configuration (YAML)</span></a></li>
+        <li><a class="nav-link" href="#api"><span class="nav-num">05</span><span data-i18n="nav_05">REST &amp; WebSocket API</span></a></li>
+        <li><a class="nav-link" href="#sdks"><span class="nav-num">06</span><span data-i18n="nav_06">Client SDK Examples</span></a></li>
+        <li><a class="nav-link" href="#filters"><span class="nav-num">07</span><span data-i18n="nav_07">DSP Filters &amp; DAVE E2EE</span></a></li>
+        <li><a class="nav-link" href="#troubleshooting"><span class="nav-num">08</span><span data-i18n="nav_08">Troubleshooting</span></a></li>
+      </ul>
+
+      <div class="sidebar-meta">
+        <div class="meta-row"><span data-i18n="meta_proto">Protocol</span><span class="meta-val">Lavalink v4.0.8</span></div>
+        <div class="meta-row"><span data-i18n="meta_voice">Voice / E2EE</span><span class="meta-val">v8 + DAVE</span></div>
+        <div class="meta-row"><span data-i18n="meta_runtime">Runtime</span><span class="meta-val">Python 3.12+</span></div>
+        <div class="meta-row"><span data-i18n="meta_license">Compatibility</span><span class="meta-val">Wavelink / Shoukaku</span></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- 01 OVERVIEW -->
+      <section id="overview" class="section">
+        <div class="panel hero-panel">
+          <div class="section-tag" data-i18n="hero_tag">SYS // 01 — PYTHON LAVALINK V4 ALTERNATIVE</div>
+          <h1 data-i18n="hero_title">KlyraLink Developer Portal</h1>
+          <p data-i18n="hero_desc">Ultra-lightweight (~65 MB RAM) Python audio node implementing the Lavalink v4.0.8 REST &amp; WebSocket protocol, Discord Voice v8 with DAVE E2EE, FFmpeg DSP filters, and automatic YouTube-to-SoundCloud stream recovery.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quickstart" data-i18n="hero_btn_start">Quickstart Guide</a>
+            <a class="btn btn-secondary" href="#api" data-i18n="hero_btn_api">REST &amp; WS Reference</a>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-card">
+            <div class="stat-k" data-i18n="stat_ram_k">Memory Footprint</div>
+            <div class="stat-v" data-i18n="stat_ram_v">~65 MB RSS</div>
+            <div class="stat-d" data-i18n="stat_ram_d">Runs comfortably on 256–512 MB containers without JVM overhead.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-k" data-i18n="stat_compat_k">Protocol Parity</div>
+            <div class="stat-v" data-i18n="stat_compat_v">Lavalink v4.0.8</div>
+            <div class="stat-d" data-i18n="stat_compat_d">Drop-in compatible with Wavelink 3.x, Shoukaku v4, and Lavalink4.NET.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-k" data-i18n="stat_dave_k">Voice Security</div>
+            <div class="stat-v" data-i18n="stat_dave_v">DAVE E2EE + AEAD</div>
+            <div class="stat-d" data-i18n="stat_dave_d">Native davey MLS encryption + aead_xchacha20_poly1305_rtpsize.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 ARCHITECTURE -->
+      <section id="architecture" class="section">
+        <div class="section-tag" data-i18n="s2_tag">SYS // 02 — ARCHITECTURE</div>
+        <h2 data-i18n="s2_title">Architecture &amp; Audio Pipeline</h2>
+        <p data-i18n="s2_desc">KlyraLink decouples HTTP/WebSocket signaling from real-time RTP packet pacing so audio playback stays jitter-free even under heavy REST track-loading traffic.</p>
+
+        <div class="grid-3">
+          <div class="panel">
+            <h3 data-i18n="s2_c1_t">1. FastAPI + Uvicorn Control Plane</h3>
+            <p data-i18n="s2_c1_d">Handles /v4/loadtracks, /v4/resolve-stream, session state, and /v4/websocket telemetry with graceful SIGTERM shutdown.</p>
+          </div>
+          <div class="panel">
+            <h3 data-i18n="s2_c2_t">2. Multi-Source Resolver (sources.py)</h3>
+            <p data-i18n="s2_c2_d">Supports ytsearch:, ytmsearch:, scsearch:, Spotify metadata-to-audio resolution, HTTP streams, and RemoteCipher.</p>
+          </div>
+          <div class="panel">
+            <h3 data-i18n="s2_c3_t">3. Voice &amp; RTP Engine (voice_engine.py)</h3>
+            <p data-i18n="s2_c3_d">Decodes via FFmpeg (48 kHz stereo s16le), encodes Opus (20 ms frames), applies DAVE MLS + XChaCha20-Poly1305, and sends UDP RTP.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3 style="margin-top: 0;" data-i18n="probe_title">Live Node Telemetry Probe</h3>
+          <p data-i18n="probe_desc">Test any running KlyraLink node directly from your browser (/version &amp; /v4/stats).</p>
+          <div class="probe-row">
+            <input id="probe-url" class="probe-input" type="url" value="https://klyralink-node.onrender.com" placeholder="https://your-node-domain" />
+            <input id="probe-pwd" class="probe-input" type="password" value="youshallnotpass" placeholder="Authorization password" style="max-width: 220px;" />
+            <button id="probe-btn" class="btn btn-primary" data-i18n="probe_btn">Probe Node</button>
+          </div>
+          <div id="probe-out" class="probe-out">READY // Enter node URL and click Probe Node.</div>
+        </div>
+      </section>
+
+      <!-- 03 QUICKSTART & DEPLOY -->
+      <section id="quickstart" class="section">
+        <div class="section-tag" data-i18n="s3_tag">OPS // 03 — DEPLOYMENT</div>
+        <h2 data-i18n="s3_title">Quickstart &amp; Deployment</h2>
+        <p data-i18n="s3_desc">Choose Python 3.12 or 3.13 so prebuilt davey wheels install immediately without requiring a Rust toolchain.</p>
+
+        <div class="callout">
+          <strong data-i18n="s3_warn">Important: Python 3.14/3.15 currently lacks prebuilt davey wheels and triggers a heavy Cargo/Rust build. Always use Python 3.12 or 3.13 for direct Discord Voice + DAVE E2EE.</strong>
+        </div>
+
+        <h3 data-i18n="s3_local_h">1. Local / VPS Setup</h3>
+        <div class="code-wrap">
+          <div class="code-head"><span>SHELL // BASH</span><button class="copy-btn">COPY</button></div>
+          <pre>git clone https://github.com/iamprmgvyt/klyralink.git
+cd klyralink
+python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install --no-cache-dir -r requirements.txt
+python main.py</pre>
+        </div>
+
+        <h3 data-i18n="s3_ptero_h">2. Pterodactyl / STACloud Egg Setup</h3>
+        <ol class="steps-list">
+          <li data-i18n="s3_ptero_1">Set Docker image / Python version to Python 3.12 (recommended for prebuilt davey wheels).</li>
+          <li data-i18n="s3_ptero_2">Upload KlyraLink source files (main.py, server.py, sources.py, voice_engine.py, track_codec.py, config.py, log_fmt.py, application.yml, requirements.txt).</li>
+          <li data-i18n="s3_ptero_3">Set startup command to python main.py and run pip install --no-cache-dir -r requirements.txt.</li>
+          <li data-i18n="s3_ptero_4">Edit application.yml (or set PORT / LAVALINK_PASSWORD env vars) and click Start.</li>
+        </ol>
+
+        <h3 data-i18n="s3_docker_h">3. Docker Container</h3>
+        <div class="code-wrap">
+          <div class="code-head"><span>DOCKER // CLI</span><button class="copy-btn">COPY</button></div>
+          <pre>docker build -t klyralink:latest .
+docker run -d --name klyralink \
+  -p 2333:2333 \
+  -e LAVALINK_PASSWORD=youshallnotpass \
+  -e PORT=2333 \
+  klyralink:latest</pre>
+        </div>
+      </section>
+
+      <!-- 04 CONFIGURATION -->
+      <section id="configuration" class="section">
+        <div class="section-tag" data-i18n="s4_tag">CFG // 04 — CONFIGURATION</div>
+        <h2 data-i18n="s4_title">Configuration Reference (application.yml &amp; Env)</h2>
+        <p data-i18n="s4_desc">KlyraLink reads application.yml on boot and lets environment variables override port, password, proxies, and RemoteCipher settings.</p>
+
+        <div class="code-wrap">
+          <div class="code-head"><span>YAML // application.yml</span><button class="copy-btn">COPY</button></div>
+          <pre>server:
+  port: 2333
+  address: 0.0.0.0
+
+lavalink:
+  server:
+    password: "youshallnotpass"
+    sources:
+      youtube: true
+      soundcloud: true
+      http: true
+    filters:
+      volume: true
+      timescale: true
+      equalizer: true
+      karaoke: true
+      tremolo: true
+      vibrato: true
+      rotation: true
+      lowPass: true
+    playerUpdateInterval: 5
+
+plugins:
+  youtube:
+    enabled: true
+    remoteCipher:
+      url: "https://aegixbot.xyz/yt-cipher"
+      password: "your_cipher_password"
+
+klyralink:
+  cacheTtlSeconds: 1800
+  maxPlayers: 25
+  allowPrivateUrls: false
+  authMaxFailures: 10
+  authLockoutSeconds: 300</pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_key">Key / Env Var</th>
+                <th data-i18n="th_default">Default</th>
+                <th data-i18n="th_desc">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>server.port</code> / <code>PORT</code></td><td><code>2333</code></td><td data-i18n="cfg_port">HTTP/WS listening port (env PORT overrides server.port).</td></tr>
+              <tr><td><code>lavalink.server.password</code> / <code>LAVALINK_PASSWORD</code></td><td><code>youshallnotpass</code></td><td data-i18n="cfg_pass">Authorization header password (env LAVALINK_PASSWORD / LAVALINK_SERVER_PASSWORD).</td></tr>
+              <tr><td><code>plugins.youtube.remoteCipher.url</code></td><td><code>""</code></td><td data-i18n="cfg_cipher">Optional YouTube signature/n-param remote cipher endpoint.</td></tr>
+              <tr><td><code>klyralink.maxPlayers</code></td><td><code>25</code></td><td data-i18n="cfg_maxp">Maximum concurrent guild audio players per session.</td></tr>
+              <tr><td><code>klyralink.cacheTtlSeconds</code></td><td><code>1800</code></td><td data-i18n="cfg_cache">In-memory track &amp; resolved stream URL cache TTL (seconds).</td></tr>
+              <tr><td><code>klyralink.authMaxFailures</code></td><td><code>10</code></td><td data-i18n="cfg_lockout">Brute-force protection: max failed auth attempts before IP lockout.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 05 REST & WS API -->
+      <section id="api" class="section">
+        <div class="section-tag" data-i18n="s5_tag">API // 05 — REST &amp; WEBSOCKET</div>
+        <h2 data-i18n="s5_title">REST &amp; WebSocket v4 Reference</h2>
+        <p data-i18n="s5_desc">All /v4/* endpoints require Authorization: &lt;password&gt; (except /version and /metrics).</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_method">Method</th>
+                <th data-i18n="th_path">Endpoint</th>
+                <th data-i18n="th_purpose">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="method m-get">GET</span></td><td><code>/version</code></td><td data-i18n="ep_ver">Returns plain-text Lavalink compatibility version (4.0.8).</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code>/v4/info</code></td><td data-i18n="ep_info">Returns server capabilities, sourceManagers, filters, and Python runtime info.</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code>/v4/stats</code></td><td data-i18n="ep_stats">Returns active players, uptime, memory usage, and CPU load.</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code>/v4/loadtracks?identifier=...</code></td><td data-i18n="ep_load">Loads tracks from URL or search prefix (ytsearch:, scsearch:, spsearch:).</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code>/v4/resolve-stream?identifier=...</code></td><td data-i18n="ep_resolve">KlyraLink extension: resolves a direct FFmpeg-ready stream_url + headers with automatic YT-to-SoundCloud fallback.</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code>/v4/decodetrack?encodedTrack=...</code></td><td data-i18n="ep_decode">Decodes a base64 Lavalink v4 track string into JSON track info.</td></tr>
+              <tr><td><span class="method m-patch">PATCH</span></td><td><code>/v4/sessions/{sessionId}</code></td><td data-i18n="ep_sess">Updates session resuming flag and timeout.</td></tr>
+              <tr><td><span class="method m-patch">PATCH</span></td><td><code>/v4/sessions/{sessionId}/players/{guildId}</code></td><td data-i18n="ep_patch">Updates voice state (token, endpoint, sessionId, channelId), track, volume, paused, and filters.</td></tr>
+              <tr><td><span class="method m-del">DELETE</span></td><td><code>/v4/sessions/{sessionId}/players/{guildId}</code></td><td data-i18n="ep_del">Stops playback and destroys the guild player.</td></tr>
+              <tr><td><span class="method m-ws">WS</span></td><td><code>/v4/websocket</code></td><td data-i18n="ep_ws">Main Lavalink v4 WebSocket. Requires User-Id, Client-Name, and Authorization headers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 06 CLIENT SDKS -->
+      <section id="sdks" class="section">
+        <div class="section-tag" data-i18n="s6_tag">SDK // 06 — CLIENT EXAMPLES</div>
+        <h2 data-i18n="s6_title">Client SDK Integration</h2>
+        <p data-i18n="s6_desc">Connect your Discord music bot to KlyraLink using standard Lavalink v4 libraries with zero code changes.</p>
+
+        <div class="tabs" data-tab-group="sdk">
+          <button class="tab-btn active" data-tab="wavelink">Wavelink 3.x (Python)</button>
+          <button class="tab-btn" data-tab="shoukaku">Shoukaku v4 (Node.js)</button>
+          <button class="tab-btn" data-tab="curl">cURL / REST</button>
+        </div>
+
+        <div class="tab-pane active" data-tab-group="sdk" data-tab="wavelink">
+          <div class="code-wrap" style="margin-top: 0; border-top: none;">
+            <div class="code-head"><span>PYTHON // discord.py + wavelink</span><button class="copy-btn">COPY</button></div>
+            <pre>import wavelink
+
+nodes = [
+    wavelink.Node(
+        identifier="KlyraLink",
+        uri="http://your-host:2333",
+        password="youshallnotpass",
+    )
+]
+await wavelink.Pool.connect(nodes=nodes, client=bot)
+
+# Search &amp; play
+tracks = await wavelink.Playable.search("scsearch:toidaidot grey d")
+player = await channel.connect(cls=wavelink.Player, self_deaf=True)
+await player.play(tracks[0])</pre>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-tab-group="sdk" data-tab="shoukaku">
+          <div class="code-wrap" style="margin-top: 0; border-top: none;">
+            <div class="code-head"><span>JAVASCRIPT // discord.js + shoukaku</span><button class="copy-btn">COPY</button></div>
+            <pre>const { Shoukaku, Connectors } = require("shoukaku");
+
+const shoukaku = new Shoukaku(new Connectors.DiscordJS(client), [
+  {
+    name: "KlyraLink",
+    url: "your-host:2333",
+    auth: "youshallnotpass",
+    secure: false,
+  },
+]);
+
+const node = shoukaku.options.nodeResolver(shoukaku.nodes);
+const res = await node.rest.resolve("ytsearch:lofi chillhop");
+const player = await shoukaku.joinVoiceChannel({ guildId, channelId, shardId: 0 });
+await player.playTrack({ track: { encoded: res.data[0].encoded } });</pre>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-tab-group="sdk" data-tab="curl">
+          <div class="code-wrap" style="margin-top: 0; border-top: none;">
+            <div class="code-head"><span>SHELL // REST API</span><button class="copy-btn">COPY</button></div>
+            <pre># 1. Check node info &amp; stats
+curl -H "Authorization: youshallnotpass" http://your-host:2333/v4/info
+curl -H "Authorization: youshallnotpass" http://your-host:2333/v4/stats
+
+# 2. Search SoundCloud / YouTube
+curl -H "Authorization: youshallnotpass" \
+  "http://your-host:2333/v4/loadtracks?identifier=scsearch:toidaidot%20grey%20d"
+
+# 3. Resolve direct FFmpeg-ready stream URL
+curl -H "Authorization: youshallnotpass" \
+  "http://your-host:2333/v4/resolve-stream?identifier=ytsearch1:toidaidot"</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 DSP FILTERS & DAVE -->
+      <section id="filters" class="section">
+        <div class="section-tag" data-i18n="s7_tag">DSP // 07 — FILTERS &amp; DAVE</div>
+        <h2 data-i18n="s7_title">Audio Filters &amp; Discord DAVE E2EE</h2>
+        <p data-i18n="s7_desc">KlyraLink converts Lavalink v4 filter objects into real-time FFmpeg -af filtergraphs and enforces Discord Voice v8 DAVE encryption.</p>
+        <ul class="steps-list">
+          <li data-i18n="s7_f1">Volume (0–1000%), Timescale (speed &amp; pitch), 15-band Equalizer.</li>
+          <li data-i18n="s7_f2">Karaoke vocal cancellation, Tremolo, Vibrato, 8D Rotation (apulsator), LowPass.</li>
+          <li data-i18n="s7_f3">HLS (.m3u8) streams automatically use clean demuxer flags (-nostdin -loglevel error) to prevent FFmpeg reconnect stalls.</li>
+        </ul>
+      </section>
+
+      <!-- 08 TROUBLESHOOTING -->
+      <section id="troubleshooting" class="section">
+        <div class="section-tag" data-i18n="s8_tag">FIX // 08 — TROUBLESHOOTING</div>
+        <h2 data-i18n="s8_title">Troubleshooting &amp; Diagnostics</h2>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3 style="margin-top: 0;" data-i18n="ts_1_q">1. Building davey fails with No space left on device</h3>
+            <p data-i18n="ts_1_a">You are on Python 3.14/3.15 where no prebuilt wheel exists. Switch your container to Python 3.12 or 3.13.</p>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top: 0;" data-i18n="ts_2_q">2. Bot joins voice but no audio is heard</h3>
+            <p data-i18n="ts_2_a">Ensure davey is installed, ffmpeg and libopus are available in the container, and channelId is included in the PATCH /players voice payload.</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 14px;">
+          <h3 style="margin-top: 0;" data-i18n="ts_3_q">3. Container hangs on Stopping when clicking Restart</h3>
+          <p style="margin-bottom: 0;" data-i18n="ts_3_a">Update to main.py + server.py with timeout_graceful_shutdown=2 and _lifespan WebSocket cleanup.</p>
+        </div>
+      </section>
+
+      <footer style="border-top: 1px solid var(--border); padding-top: 18px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-dim);">
+        <span data-i18n="footer_txt">KlyraLink Developer Portal // Industrial Technical Documentation // MIT License</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./i18n.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

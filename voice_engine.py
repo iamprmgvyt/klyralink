@@ -327,9 +327,15 @@ class KlyraLinkPlayer:
         self._stream_gen += 1
         gen = self._stream_gen
 
+        if not self.connected:
+            try:
+                await asyncio.wait_for(self._voice_ready_evt.wait(), timeout=10.0)
+            except asyncio.TimeoutError:
+                pass
+
         if self._dave_version > 0 and DAVEY_AVAILABLE:
             try:
-                await asyncio.wait_for(self._dave_ready_evt.wait(), timeout=2.0)
+                await asyncio.wait_for(self._dave_ready_evt.wait(), timeout=2.5)
             except asyncio.TimeoutError:
                 pass
 
@@ -362,7 +368,11 @@ class KlyraLinkPlayer:
 
     def _build_ffmpeg_cmd(self, stream_info: Dict[str, Any], start_ms: int) -> list[str]:
         ffmpeg_bin = find_ffmpeg()
-        cmd = [ffmpeg_bin, "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5"]
+        is_hls = ".m3u8" in (stream_info.get("stream_url") or "").lower()
+        if is_hls:
+            cmd = [ffmpeg_bin, "-nostdin", "-loglevel", "error"]
+        else:
+            cmd = [ffmpeg_bin, "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5"]
         if stream_info.get("proxy"):
             cmd += ["-http_proxy", stream_info["proxy"]]
         ua = (stream_info.get("headers") or {}).get("User-Agent")

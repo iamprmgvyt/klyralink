@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 
 import psutil
 from fastapi import FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 try:
@@ -53,6 +54,13 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
     lifespan=_lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
 )
 _START_TIME = time.time()
 _AUTH_FAILURES: Dict[str, int] = {}

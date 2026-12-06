@@ -117,6 +117,23 @@
       if (!base) return;
       out.textContent = `> Probing ${base}/version & /v4/stats ...`;
       try {
+        // Use Vercel same-origin /api/probe to bypass Mixed Content (http://) and CORS restrictions
+        const proxyRes = await fetch(`/api/probe?url=${encodeURIComponent(base)}`, {
+          headers: { "x-node-auth": pwd },
+        });
+        const ct = proxyRes.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const data = await proxyRes.json();
+          if (proxyRes.ok && data.version !== undefined) {
+            out.textContent = `HTTP ${data.status} (${data.latencyMs} ms) // version=${data.version}\nstats=${data.stats}`;
+            return;
+          }
+          if (data.error) {
+            out.textContent = `ERR: ${data.error}`;
+            return;
+          }
+        }
+        // Fallback to direct browser fetch when hosted outside Vercel
         const t0 = performance.now();
         const [verRes, statsRes] = await Promise.all([
           fetch(`${base}/version`),
@@ -129,7 +146,7 @@
       } catch (err) {
         out.textContent =
           `ERR: ${err?.message || err}\n` +
-          `Note: HTTPS pages (Vercel) block plain http:// requests (Mixed Content) or nodes without CORS headers. Test with https:// or curl.`;
+          `Tip: Deploy /vercel to Vercel so /api/probe can reach http:// nodes without Mixed Content or CORS blocks.`;
       }
     });
   }

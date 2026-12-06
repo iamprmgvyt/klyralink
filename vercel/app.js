@@ -7,8 +7,7 @@
     if (SUPPORTED_LANGS.includes(urlLang)) return urlLang;
     const saved = (localStorage.getItem("klyralink_lang") || "").toLowerCase();
     if (SUPPORTED_LANGS.includes(saved)) return saved;
-    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
-    return SUPPORTED_LANGS.includes(nav) ? nav : "en";
+    return "en";
   }
 
   function applyLanguage(lang) {

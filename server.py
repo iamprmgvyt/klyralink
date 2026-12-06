@@ -389,7 +389,10 @@ async def update_player(
         sess.players[guild_id] = player
 
     if "voice" in body and isinstance(body["voice"], dict):
-        asyncio.create_task(player.update_voice(body["voice"]))
+        voice_payload = dict(body["voice"])
+        if not voice_payload.get("channelId") and body.get("channelId"):
+            voice_payload["channelId"] = body["channelId"]
+        asyncio.create_task(player.update_voice(voice_payload))
 
     if "volume" in body and body["volume"] is not None:
         player.volume = max(0, min(1000, int(body["volume"])))
@@ -421,9 +424,13 @@ async def update_player(
                     if items:
                         player_log.info(f"Playing track '{items[0]['info'].get('title', 'Unknown')}' in guild {guild_id}")
                         await player.play_track(items[0], position_ms=int(body.get("position") or 0))
-    elif track_spec is not None and encoded is None and ident is None:
+    elif (track_spec is not None or ("encodedTrack" in body and body["encodedTrack"] is None)) and encoded is None and ident is None:
         player_log.info(f"Stopping player in guild {guild_id}")
         await player.stop_playback(reason="stopped")
+    elif "position" in body and body["position"] is not None and player.current_track and player.playing:
+        seek_ms = max(0, int(body["position"]))
+        player_log.info(f"Seeking player in guild {guild_id} to {seek_ms}ms")
+        await player.play_track(player.current_track, position_ms=seek_ms)
 
     return player.to_lavalink_dict()
 

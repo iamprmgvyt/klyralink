@@ -59,6 +59,7 @@
         <li><a class="nav-link" href="#sdks"><span class="nav-num">06</span><span data-i18n="nav_06">Client SDK Examples</span></a></li>
         <li><a class="nav-link" href="#filters"><span class="nav-num">07</span><span data-i18n="nav_07">DSP Filters &amp; DAVE E2EE</span></a></li>
         <li><a class="nav-link" href="#troubleshooting"><span class="nav-num">08</span><span data-i18n="nav_08">Troubleshooting</span></a></li>
+        <li><a class="nav-link" href="#support"><span class="nav-num">09</span><span data-i18n="nav_09">Support &amp; Collaborate</span></a></li>
       </ul>
 
       <div class="sidebar-meta">
@@ -279,7 +280,9 @@ klyralink:
 
         <div class="tabs" data-tab-group="sdk">
           <button class="tab-btn active" data-tab="wavelink">Wavelink 3.x (Python)</button>
+          <button class="tab-btn" data-tab="pomice">Pomice / Mafic (Python)</button>
           <button class="tab-btn" data-tab="shoukaku">Shoukaku v4 (Node.js)</button>
+          <button class="tab-btn" data-tab="kazagumo">Kazagumo / Poru (Node.js)</button>
           <button class="tab-btn" data-tab="curl">cURL / REST</button>
         </div>
 
@@ -304,6 +307,26 @@ await player.play(tracks[0])</pre>
           </div>
         </div>
 
+        <div class="tab-pane" data-tab-group="sdk" data-tab="pomice">
+          <div class="code-wrap" style="margin-top: 0; border-top: none;">
+            <div class="code-head"><span>PYTHON // Pomice &amp; Mafic (Lavalink v4)</span><button class="copy-btn">COPY</button></div>
+            <pre>import pomice
+
+node = await pomice.NodePool.create_node(
+    bot=bot,
+    host="your-host",
+    port=2333,
+    password="youshallnotpass",
+    identifier="KlyraLink",
+    secure=False,
+)
+
+player = await channel.connect(cls=pomice.Player)
+results = await player.get_tracks("scsearch:toidaidot grey d")
+await player.play(results[0])</pre>
+          </div>
+        </div>
+
         <div class="tab-pane" data-tab-group="sdk" data-tab="shoukaku">
           <div class="code-wrap" style="margin-top: 0; border-top: none;">
             <div class="code-head"><span>JAVASCRIPT // discord.js + shoukaku</span><button class="copy-btn">COPY</button></div>
@@ -322,6 +345,25 @@ const node = shoukaku.options.nodeResolver(shoukaku.nodes);
 const res = await node.rest.resolve("ytsearch:lofi chillhop");
 const player = await shoukaku.joinVoiceChannel({ guildId, channelId, shardId: 0 });
 await player.playTrack({ track: { encoded: res.data[0].encoded } });</pre>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-tab-group="sdk" data-tab="kazagumo">
+          <div class="code-wrap" style="margin-top: 0; border-top: none;">
+            <div class="code-head"><span>NODE.JS // Kazagumo &amp; Poru (Lavalink v4)</span><button class="copy-btn">COPY</button></div>
+            <pre>const { Kazagumo } = require("kazagumo");
+const { Connectors } = require("shoukaku");
+
+const kazagumo = new Kazagumo(
+  { defaultSearchEngine: "soundcloud", send: (gid, payload) => client.guilds.cache.get(gid)?.shard.send(payload) },
+  new Connectors.DiscordJS(client),
+  [{ name: "KlyraLink", url: "your-host:2333", auth: "youshallnotpass", secure: false }]
+);
+
+const player = await kazagumo.createPlayer({ guildId, textId, voiceId, deaf: true });
+const result = await kazagumo.search("toidaidot grey d", { requester: message.author });
+player.queue.add(result.tracks[0]);
+if (!player.playing &amp;&amp; !player.paused) player.play();</pre>
           </div>
         </div>
 
@@ -373,6 +415,31 @@ curl -H "Authorization: youshallnotpass" \
         <div class="panel" style="margin-top: 14px;">
           <h3 style="margin-top: 0;" data-i18n="ts_3_q">3. Container hangs on Stopping when clicking Restart</h3>
           <p style="margin-bottom: 0;" data-i18n="ts_3_a">Update to main.py + server.py with timeout_graceful_shutdown=2 and _lifespan WebSocket cleanup.</p>
+        </div>
+      </section>
+
+      <!-- 09 SUPPORT & COLLABORATE -->
+      <section id="support" class="section">
+        <div class="section-tag" data-i18n="s9_tag">DEV // 09 — SUPPORT &amp; COLLABORATE</div>
+        <h2 data-i18n="s9_title">Support &amp; Collaboration</h2>
+        <p data-i18n="s9_desc">KlyraLink is open for community contributions, bug reports, custom source plugins, and ecosystem integrations across Python and Node.js.</p>
+
+        <div class="grid-3">
+          <div class="panel">
+            <h3 style="margin-top: 0;" data-i18n="s9_sup_t">Issue Tracker &amp; Support</h3>
+            <p data-i18n="s9_sup_d">Report bugs, share voice gateway logs, or request compatibility fixes for specific Lavalink v4 clients.</p>
+            <a class="btn btn-secondary" href="https://github.com/iamprmgvyt/klyralink/issues" target="_blank" rel="noopener noreferrer" data-i18n="s9_sup_btn">Open Issue</a>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top: 0;" data-i18n="s9_col_t">Contribute &amp; Pull Requests</h3>
+            <p data-i18n="s9_col_d">Fork the repository, verify with python -m py_compile, and open a PR for source resolvers, DSP filters, or docs.</p>
+            <a class="btn btn-primary" href="https://github.com/iamprmgvyt/klyralink/pulls" target="_blank" rel="noopener noreferrer" data-i18n="s9_col_btn">Contribute on GitHub</a>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top: 0;" data-i18n="s9_con_t">Direct Contact</h3>
+            <p data-i18n="s9_con_d">Reach the maintainer team for partnership, hosting node peering, or AEGIX audio suite integration.</p>
+            <a class="btn btn-secondary" href="mailto:support@aegixbot.xyz" data-i18n="s9_con_btn">support@aegixbot.xyz</a>
+          </div>
         </div>
       </section>
 

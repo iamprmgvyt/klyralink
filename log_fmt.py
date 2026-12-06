@@ -21,7 +21,16 @@ _BANNER = r"""
 """
 
 
+_LOGGER_ALIASES = {
+    "uvicorn": "klyralink.server.http.Server",
+    "uvicorn.error": "klyralink.server.io.WebSocket",
+    "uvicorn.access": "klyralink.server.http.Access",
+    "uvicorn.asgi": "klyralink.server.http.ASGI",
+}
+
+
 def _abbreviate_logger(name: str, max_len: int = 40) -> str:
+    name = _LOGGER_ALIASES.get(name, name)
     if len(name) <= max_len:
         return name.ljust(max_len)
     parts = name.split(".")

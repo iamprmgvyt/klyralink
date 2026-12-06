@@ -294,6 +294,16 @@ async def api_resolve_stream(
     authorization: str = Header(default=""),
 ):
     _check_auth(authorization, request)
+    from sources import resolve_playable_stream
+    raw = (identifier or "").strip()
+    lower = raw.lower()
+    if lower.startswith(("ytsearch:", "ytsearch1:", "ytmsearch:", "scsearch:", "scsearch1:")):
+        prefix, q = raw.split(":", 1)
+        src = "soundcloud" if prefix.lower().startswith("sc") else "youtube"
+        info = {"sourceName": src, "title": q.strip(), "author": "", "uri": f"{prefix}:{q.strip()}" if src == "soundcloud" else ""}
+        resolved = await resolve_playable_stream(info, proxy=proxy)
+        return {"title": q.strip(), "author": "", "uri": "", **resolved}
+
     res = await load_tracks(identifier, proxy=proxy)
     lt = res.get("loadType", "empty")
     track_obj = None
@@ -306,7 +316,6 @@ async def api_resolve_stream(
     if not track_obj or not isinstance(track_obj, dict):
         raise HTTPException(status_code=404, detail="No tracks found")
     info = track_obj.get("info") or {}
-    from sources import resolve_playable_stream
     resolved = await resolve_playable_stream(info, proxy=proxy)
     return {
         "title": info.get("title"),

@@ -399,9 +399,18 @@ async def resolve_playable_stream(track_info: Dict[str, Any], proxy: Optional[st
     # if YouTube blocks the datacenter IP.
     extract_target = f"ytsearch1:{title} {author}".strip() if src == "spotify" else (uri or f"ytsearch1:{title} {author}")
     used_proxy = pick_proxy(proxy)
-    info = await _ytdl_extract(extract_target, flat=False, proxy=used_proxy)
-    if info and info.get("entries"):
-        info = next((e for e in info["entries"] if e), None)
+    has_home_proxy = bool(used_proxy and ("aegix_agent" in used_proxy or "bore.pub" in used_proxy))
+    info = None
+    if has_home_proxy or src not in ("youtube", "youtubemusic", "spotify"):
+        info = await _ytdl_extract(extract_target, flat=False, proxy=used_proxy)
+        if info and info.get("entries"):
+            info = next((e for e in info["entries"] if e), None)
+    elif not title and extract_target:
+        flat_info = await _ytdl_extract(extract_target, flat=True, proxy=used_proxy)
+        if flat_info and flat_info.get("entries"):
+            flat_info = next((e for e in flat_info["entries"] if e), None)
+        if flat_info and flat_info.get("title"):
+            title = flat_info["title"]
 
     if (not info or not info.get("url")) and src in ("youtube", "youtubemusic", "spotify") and title:
         sc_query = f"scsearch3:{title} {author}".strip()
